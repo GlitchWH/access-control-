@@ -1,1 +1,81 @@
+==================================================
+Access Control Lab 1: Unprotected Admin Functionality
+==================================================
 
+=======================
+WHAT THIS LAB IS ABOUT
+=======================
+
+The site has an admin panel that can delete users. The panel is not protected by any login or role check.
+The panel's path is disclosed in robots.txt, which is meant to tell search engines what to skip, but it also tells attackers where to look.
+
+Goal: find the admin panel and delete the user carlos.
+
+==============================
+HOW THE WEBSITE NORMALLY WORKS
+==============================
+
+Only an administrator should be able to open the admin panel and delete users.
+robots.txt is a public file that lists paths for search engines to avoid.
+
+=======================
+ WHAT IS THE PROBLEM
+=======================
+
+The admin panel relies on its path being secret, rather than on an access check.
+Anyone who reads robots.txt learns the path, and the panel then accepts requests from anyone.
+
+===========================
+THREE THINGS TO UNDERSTAND
+===========================
+
+robots.txt: A public file at /robots.txt. Its Disallow lines are visible to everyone, so they are not a place to hide anything.
+Security through obscurity: Hiding a page by keeping its URL unknown does not protect it. Once the URL leaks, the page is open.
+Missing access control: The admin functions should check that the requester is an administrator before acting.
+
+======================================
+THE ATTACK
+======================================
+
+Step 1: Open /robots.txt. The Disallow line gives the admin path, /administrator-panel.
+Step 2: Load /administrator-panel. No login is required.
+Step 3: Use the panel's delete action for carlos. The lab is solved once carlos is deleted.
+
+============================
+HOW TO SOLVE IT MANUALLY
+============================
+
+Go to the lab and append /robots.txt to the URL. Note the Disallow path.
+Replace /robots.txt with /administrator-panel in the URL bar and load the page.
+Click delete for carlos. The banner shows Solved.
+
+=========================
+WHAT THIS SCRIPT DOES
+=========================
+
+* It reads robots.txt and takes the first Disallow path.
+* It loads that admin path without logging in, which shows the panel is unprotected.
+* It finds the delete link for carlos in the page and requests it.
+* It prints the status. The lab banner confirms the solve.
+
+=============================
+WHY THIS HAPPENS
+=============================
+
+The application assumes that a hidden path is a protected path. It never checks who is making the request.
+robots.txt makes the path easy to find, so the assumption fails immediately.
+
+=============================
+HOW TO PREVENT THIS
+=============================
+
+Enforce access control on every admin function on the server, not by hiding the URL.
+Require authentication and an admin role check before serving admin pages or actions.
+Do not list sensitive paths in robots.txt, and do not rely on robots.txt for security.
+
+=============================
+ KEY POINTS TO REMEMBER
+=============================
+Hiding a URL is not access control.
+robots.txt is public and can reveal the admin path.
+Check authorisation on the server for every privileged action.
