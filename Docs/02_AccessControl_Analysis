@@ -1,0 +1,74 @@
+==================================================
+Access Control Lab 2: Unprotected Admin Functionality with Unpredictable URL
+==================================================
+
+=======================
+WHAT THIS LAB IS ABOUT
+=======================
+
+The site has an admin panel at a random-looking URL, so it cannot be guessed. The URL is still sent to every visitor,
+inside the JavaScript on the home page.
+The admin panel itself has no access control, so anyone who finds the URL can delete users.
+
+Goal: find the admin panel URL in the application and delete the user carlos.
+
+==============================
+HOW THE WEBSITE NORMALLY WORKS
+==============================
+
+Only administrators should be able to open the admin panel and delete users.
+The page's JavaScript uses the admin URL to build links for the admin interface.
+
+=======================
+ WHAT IS THE PROBLEM
+=======================
+
+The admin URL is in client-side JavaScript, which every visitor downloads.
+The panel also skips any access check, so knowing the URL is enough to use it.
+
+===========================
+THREE THINGS TO UNDERSTAND
+===========================
+
+Client-side code: Everything in the page source, including JavaScript, is visible to the user. Secrets there are not secret.
+Unpredictable URL: A random path only hides the page from guessing. It does not stop someone who reads the source.
+Missing access control: The admin functions must check the requester's role on the server.
+
+======================================
+THE ATTACK
+======================================
+
+Step 1: View the page source of the home page. A script contains the admin panel's URL.
+Step 2: Load that URL. The admin panel opens without any login.
+Step 3: Use the delete action for carlos. The lab is solved once carlos is deleted.
+
+============================
+HOW TO SOLVE IT MANUALLY
+============================
+
+Open the lab home page and view its source with Burp or the browser's developer tools.
+Find the JavaScript that contains the admin panel URL.
+Load that URL in the browser and click delete for carlos.
+The banner shows Solved.
+
+=============================
+WHY THIS HAPPENS
+=============================
+
+The application hides the admin URL with randomness, but it still publishes that URL to every visitor.
+Once the URL is in public code, the lack of an access check lets anyone use the panel.
+
+=============================
+HOW TO PREVENT THIS
+=============================
+
+Enforce authorisation on every admin endpoint on the server, regardless of how hard the URL is to guess.
+Do not place privileged URLs in client-side code that all users can read.
+Keep admin functions on a separate, access-controlled interface, not reachable from the public site.
+
+=============================
+ KEY POINTS TO REMEMBER
+=============================
+An unpredictable URL is not a control if it is published in the page source.
+Always read client-side code as an attacker would, since it reveals hidden endpoints.
+Authorisation checks belong on the server for every privileged action.
