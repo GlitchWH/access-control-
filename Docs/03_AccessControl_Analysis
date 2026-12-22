@@ -1,1 +1,80 @@
+==================================================
+Access Control Lab 3: User Role Controlled by Request Parameter
+==================================================
 
+=======================
+WHAT THIS LAB IS ABOUT
+=======================
+
+The site has an admin panel at /admin. It decides whether a user is an administrator from a cookie named Admin.
+Logging in sets that cookie to false for a normal user, and the server trusts whatever value the cookie holds.
+
+Goal: access the admin panel and delete the user carlos.
+
+==============================
+HOW THE WEBSITE NORMALLY WORKS
+==============================
+
+After you log in, the server sets an Admin cookie to false. The admin panel checks that cookie and refuses access unless it is true.
+
+=======================
+ WHAT IS THE PROBLEM
+=======================
+
+The admin status is stored on the client, in a cookie the user can edit. The server does not verify it on the server side.
+Changing Admin to true gives the browser admin access.
+
+===========================
+THREE THINGS TO UNDERSTAND
+===========================
+
+Cookie: A value the browser stores and sends with every request. The user can read and change it.
+Client-side trust: Deciding access from a value the client controls lets any user grant themselves privileges.
+Admin panel: Delete actions there are available to anyone who passes the cookie check.
+
+======================================
+THE ATTACK
+======================================
+
+Log in as wiener. The response sets Admin=false.
+Change the cookie to Admin=true.
+Request /admin, which now loads, and request the delete for carlos.
+
+============================
+HOW TO SOLVE IT MANUALLY
+============================
+
+Browse to /admin and see that it is refused.
+Log in as wiener with Burp interception on, and forward the login response after changing Admin=false to Admin=true.
+Load /admin and delete carlos. The banner shows Solved.
+
+=========================
+WHAT THIS SCRIPT DOES
+=========================
+
+* It logs in as wiener and keeps the session cookies.
+* It overrides the Admin cookie with true, which is the same change made in Burp.
+* It requests /admin, then the delete URL for carlos.
+* It prints the statuses. The lab banner confirms the solve.
+
+=============================
+WHY THIS HAPPENS
+=============================
+
+The server trusts a privilege flag that the client stores and sends back.
+Any value the client sends can be forged, so the flag tells the server nothing reliable.
+
+=============================
+HOW TO PREVENT THIS
+=============================
+
+Store roles and permissions on the server, tied to the session, never in a cookie the client can edit.
+Check authorisation on every privileged request on the server.
+If a cookie must carry state, sign or encrypt it, and verify it before use.
+
+=============================
+ KEY POINTS TO REMEMBER
+=============================
+A role stored in a client-controlled cookie is not access control.
+Always decide privileges on the server from trusted session data.
+Test privilege flags by changing them, since clients can always do so.
