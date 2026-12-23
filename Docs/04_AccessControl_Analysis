@@ -1,1 +1,83 @@
+==================================================
+Access Control Lab 4: User Role Can Be Modified in User Profile
+==================================================
 
+=======================
+WHAT THIS LAB IS ABOUT
+=======================
+
+The site has an admin panel at /admin, which only users with roleid 2 can access.
+The account update feature accepts a JSON body, and it will also accept a roleid field that the user never sees in the form.
+
+Goal: change your own roleid to 2, then delete the user carlos from the admin panel.
+
+==============================
+HOW THE WEBSITE NORMALLY WORKS
+==============================
+
+You update your email from the account page. The browser sends only the new email.
+The server returns your account details, including your roleid.
+
+=======================
+ WHAT IS THE PROBLEM
+=======================
+
+The server copies every field in the request body onto the user record, including roleid.
+The form does not offer roleid, but the server accepts it if we send it.
+
+===========================
+THREE THINGS TO UNDERSTAND
+===========================
+
+Mass assignment: Binding every submitted field to a model, so unintended fields such as roleid are also updated.
+roleid: The value the server uses to decide admin access. Here 2 means administrator.
+Response as evidence: The update response shows the stored roleid, which confirms the change.
+
+======================================
+THE ATTACK
+======================================
+
+We send the email update with an extra field:
+
+{"email": "wiener@test.com", "roleid": 2}
+
+The server updates the user, so the account now has roleid 2 and can open /admin.
+
+============================
+HOW TO SOLVE IT MANUALLY
+============================
+
+Log in as wiener and update your email from the account page, with Burp running.
+Send the request to Repeater, add "roleid":2 to the JSON body, and send it.
+Check the response shows roleid 2, then browse to /admin and delete carlos.
+
+=========================
+WHAT THIS SCRIPT DOES
+=========================
+
+* It logs in as wiener and keeps the session.
+* It sends the email update with roleid 2 in the JSON body.
+* It requests /admin, then the delete URL for carlos.
+* It prints the statuses. Check the response text and the lab banner.
+
+=============================
+WHY THIS HAPPENS
+=============================
+
+The application binds the whole request body to the user object, without limiting which fields a user may change.
+Privileged fields such as roleid end up writable by ordinary users.
+
+=============================
+HOW TO PREVENT THIS
+=============================
+
+Accept only an allowlist of fields for each update, and never bind roleid from user input.
+Set roles on the server only, through administrative actions.
+Review what each endpoint returns and accepts, and test it with extra fields.
+
+=============================
+ KEY POINTS TO REMEMBER
+=============================
+Mass assignment turns hidden model fields into attack surface.
+Never trust the client to say what role it has.
+Check which fields an update endpoint accepts, not only the ones the form sends.
