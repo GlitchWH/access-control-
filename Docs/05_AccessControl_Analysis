@@ -1,1 +1,79 @@
+==================================================
+Access Control Lab 5: User ID Controlled by Request Parameter
+==================================================
 
+=======================
+WHAT THIS LAB IS ABOUT
+=======================
+
+The account page shows the API key of the user named in the id parameter of the URL.
+The server returns any user's account page when given their username, without checking that the requester is that user.
+
+Goal: obtain the API key of carlos and submit it.
+
+==============================
+HOW THE WEBSITE NORMALLY WORKS
+==============================
+
+You log in and open your account page, whose URL includes your username in the id parameter.
+The page displays your details, including your API key.
+
+=======================
+ WHAT IS THE PROBLEM
+=======================
+
+The server uses the id parameter to choose whose data to show, and it does not check that the id matches the logged-in user.
+Changing the id to another username returns that user's private data.
+
+===========================
+THREE THINGS TO UNDERSTAND
+===========================
+
+Horizontal privilege escalation: Accessing another user's data at the same privilege level as yourself.
+Direct object reference: Using a user-supplied identifier, here a username, to fetch a record.
+Missing ownership check: The server must confirm the record belongs to the requester before returning it.
+
+======================================
+THE ATTACK
+======================================
+
+Log in as wiener. The account page is /my-account?id=wiener.
+Change the parameter to /my-account?id=carlos while still logged in.
+The page returns Carlos's details, including his API key.
+
+============================
+HOW TO SOLVE IT MANUALLY
+============================
+
+Log in as wiener and open My account. Note the id in the URL.
+Send that request to Burp Repeater and change id to carlos.
+Copy the API key from the response and submit it with Submit solution.
+
+=========================
+WHAT THIS SCRIPT DOES
+=========================
+
+* It fetches the login page to get the CSRF token, then logs in as wiener.
+* It requests /my-account?id=carlos with the same session.
+* It extracts the value after "API Key is:" and prints it.
+
+=============================
+WHY THIS HAPPENS
+=============================
+
+The application looks up data by an identifier the client controls, and it does not verify ownership.
+Any logged-in user can read another user's private data by changing that identifier.
+
+=============================
+HOW TO PREVENT THIS
+=============================
+
+Check on the server that the requested record belongs to the logged-in user before returning it.
+Take the user identity from the session, not from a request parameter.
+Test every object reference by swapping it for another user's value.
+
+=============================
+ KEY POINTS TO REMEMBER
+=============================
+Changing an identifier can expose another user's data when ownership is not checked.
+Logged-in status alone is not authorisation. Check ownership on every request.
