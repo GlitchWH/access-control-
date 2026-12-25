@@ -1,1 +1,80 @@
+==================================================
+Access Control Lab 6: User ID Controlled by Request Parameter, with Unpredictable User IDs
+==================================================
 
+=======================
+WHAT THIS LAB IS ABOUT
+=======================
+
+The account page shows the API key of the user named in the id parameter. This time the ids are GUIDs, which cannot be guessed.
+The GUID for carlos is still public, because it appears in the URL of his blog posts.
+
+Goal: find carlos's GUID, then use it to read his API key.
+
+==============================
+HOW THE WEBSITE NORMALLY WORKS
+==============================
+
+Each blog post shows its author as a link. The link contains the author's user ID.
+Logged in, your account page takes the id parameter and shows that user's details.
+
+=======================
+ WHAT IS THE PROBLEM
+=======================
+
+Unpredictable IDs hide nothing when they are published on public pages. The server still does not check ownership of the id.
+So a GUID taken from a blog post is enough to read another user's account.
+
+===========================
+THREE THINGS TO UNDERSTAND
+===========================
+
+GUID: A long random identifier. It is hard to guess but easy to find if the site shows it.
+Information leakage: Public pages that reveal internal identifiers give attackers the values they need.
+Missing ownership check: The same flaw as the previous lab. The server trusts the id parameter.
+
+======================================
+THE ATTACK
+======================================
+
+Open a blog post by carlos and click his name. The URL contains his GUID.
+Log in as wiener and open /my-account?id=<carlos GUID>.
+The page returns carlos's API key.
+
+============================
+HOW TO SOLVE IT MANUALLY
+============================
+
+Find a post by carlos and click his name. Copy the userId from the URL.
+Log in as wiener and open My account. Change the id parameter to the copied GUID.
+Copy the API key from the page and submit it.
+
+=========================
+WHAT THIS SCRIPT DOES
+=========================
+
+* It logs in as wiener, using the CSRF token from the login page.
+* It scans the blog posts for a link to carlos and extracts his GUID from the userId parameter.
+* It requests my-account with that GUID and prints the API key.
+
+=============================
+WHY THIS HAPPENS
+=============================
+
+Random identifiers only protect data when they stay private. Here the GUID is shown in public links.
+The account page still trusts whichever id it receives, so the leak is enough to take the key.
+
+=============================
+HOW TO PREVENT THIS
+=============================
+
+Check ownership on the server before returning any user's data, whatever form the identifier takes.
+Take the user identity from the session, not from the request.
+Do not expose internal identifiers on public pages unless they are needed.
+
+=============================
+ KEY POINTS TO REMEMBER
+=============================
+Unguessable identifiers are not authorisation when they leak.
+The server must check ownership, not rely on the id being secret.
+Find the leaked value first, then test it against every endpoint that accepts an id.
