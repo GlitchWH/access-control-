@@ -1,1 +1,80 @@
+==================================================
+Access Control Lab 7: User ID Controlled by Request Parameter with Data Leakage in Redirect
+==================================================
 
+=======================
+WHAT THIS LAB IS ABOUT
+=======================
+
+The account page takes a user ID in the id parameter and shows that user's API key.
+When the id does not match the logged-in user, the server sends a redirect to the home page, but it still includes the
+account data in the redirect's body.
+
+Goal: obtain carlos's API key and submit it.
+
+==============================
+HOW THE WEBSITE NORMALLY WORKS
+==============================
+
+Your account page shows your own details. If you request another user's page, the server should refuse and redirect you.
+Browsers follow the redirect automatically, so you normally never see the body of the redirect response.
+
+=======================
+ WHAT IS THE PROBLEM
+=======================
+
+The server detects the unauthorised request and starts the redirect, but it keeps writing the account details into the body.
+The browser ignores that body, but a tool that reads the raw response, such as Burp Repeater, can see it.
+
+===========================
+THREE THINGS TO UNDERSTAND
+===========================
+
+HTTP redirect: A 302 response tells the browser to load another URL. Its body is usually ignored.
+Data leakage: Sensitive content sent in a response that should be discarded, such as a redirect body.
+Missing ownership check: The same flaw as the earlier labs. The server looks up the requested user without confirming ownership.
+
+======================================
+THE ATTACK
+======================================
+
+Log in as wiener and request /my-account?id=carlos.
+The response is a 302 to the home page, but its body includes carlos's API key.
+
+============================
+HOW TO SOLVE IT MANUALLY
+============================
+
+Log in as wiener and open My account, then send the request to Burp Repeater.
+Change the id parameter to carlos and send it.
+Read the response body, which contains carlos's API key, and submit it.
+
+=========================
+WHAT THIS SCRIPT DOES
+=========================
+
+* It logs in as wiener, using the CSRF token from the login page.
+* It requests /my-account?id=carlos with redirects turned off, so the 302 body is kept.
+* It extracts the API key from that body and prints it.
+
+=============================
+WHY THIS HAPPENS
+=============================
+
+The server does the unauthorised lookup before deciding to redirect, and it sends the result in the redirect body.
+Clients that do not follow redirects, or that read the raw response, receive the data.
+
+=============================
+HOW TO PREVENT THIS
+=============================
+
+Check ownership before loading any data, so the redirect body never contains it.
+Return an empty body for redirects, and never render sensitive data in an error or redirect response.
+Test each redirect response, not only the final page, to see what it carries.
+
+=============================
+ KEY POINTS TO REMEMBER
+=============================
+A redirect body is still a response, and attackers can read it.
+Fix access control before the data is loaded, not only before the page is shown.
+Check the raw response of every access-controlled request, including redirects.
